@@ -19,9 +19,10 @@ public sealed class SixtyfourOpenApiClientUtil : ISixtyfourOpenApiClientUtil
 
     public SixtyfourOpenApiClientUtil(ISixtyfourOpenApiHttpClient httpClientUtil, IConfiguration _)
     {
-        _client = new AsyncSingleton<SixtyfourOpenApiClient>(async token =>
+        _client = new AsyncSingleton<SixtyfourOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (ISixtyfourOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
             {
