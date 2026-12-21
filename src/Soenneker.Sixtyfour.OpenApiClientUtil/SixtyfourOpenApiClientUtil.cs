@@ -15,6 +15,7 @@ namespace Soenneker.Sixtyfour.OpenApiClientUtil;
 /// <inheritdoc cref="ISixtyfourOpenApiClientUtil" />
 public sealed class SixtyfourOpenApiClientUtil : ISixtyfourOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<SixtyfourOpenApiClient> _client;
 
     public SixtyfourOpenApiClientUtil(ISixtyfourOpenApiHttpClient httpClientUtil, IConfiguration _)
@@ -24,7 +25,7 @@ public sealed class SixtyfourOpenApiClientUtil : ISixtyfourOpenApiClientUtil
             var clientProvider = (ISixtyfourOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
             };
